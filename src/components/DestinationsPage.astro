@@ -1,0 +1,93 @@
+---
+import GuideCard from "./GuideCard.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getMessages } from "../lib/i18n";
+import type { Locale, Region } from "../lib/database.types";
+import { getPublishedPosts } from "../lib/posts";
+import { continents, getTravelTopics } from "../lib/travel-taxonomy";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getMessages(locale);
+const posts = await getPublishedPosts(locale);
+const regions: { title: string; id: string; region: Region }[] = continents.map((continent) => ({
+  title: continent.label[locale],
+  id: continent.id,
+  region: continent.region,
+}));
+if (posts.some((post) => post.region === "The Americas")) {
+  regions.push({ title: text.legacyAmericas, id: "the-americas-legacy", region: "The Americas" });
+}
+const topics = getTravelTopics(locale);
+---
+
+<BaseLayout
+  title={text.destinationsTitle}
+  description={text.pageDescription}
+  locale={locale}
+  alternateHref={locale === "en" ? "/ro/destinations/" : "/destinations/"}
+>
+  <main id="main-content" class="simple-page">
+    <section class="page-hero destinations-hero">
+      <p class="eyebrow">{text.browsePrompt}</p>
+      <h1>{text.pageTitle}<br /><em>{text.pageTitleAccent}</em></h1>
+      <p class="page-lede">{text.pageDescription}</p>
+      <p class="page-lede">{text.continents}: {continents.map(({ label }) => label[locale]).join(" · ")}</p>
+    </section>
+    <div class="region-list section-shell">
+      {regions.map((item, index) => {
+        const regionPosts = posts.filter((post) => post.region === item.region);
+        return (
+          <section class="region-section" id={item.id}>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">{text.region} {String(index + 1).padStart(2, "0")}</p>
+                <h2>{item.title}</h2>
+              </div>
+              <span class="region-count">
+                {String(regionPosts.length).padStart(2, "0")} {regionPosts.length === 1 ? text.guide : text.guides}
+              </span>
+            </div>
+            {regionPosts.length > 0 ? (
+              <div class="guide-grid">
+                {regionPosts.map((post) => <GuideCard post={post} locale={locale} />)}
+              </div>
+            ) : (
+              <p class="empty-region">{text.emptyRegion}</p>
+            )}
+          </section>
+        );
+      })}
+
+      {topics.map((topic, index) => {
+        const topicPosts = posts.filter(
+          (post) => post.category.trim().toLocaleLowerCase() === topic.category.toLocaleLowerCase(),
+        );
+        return (
+          <section class="region-section topic-section" id={topic.id}>
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">{text.travelThemes} {String(index + 1).padStart(2, "0")}</p>
+                <h2>{topic.title}</h2>
+                <p class="topic-description">{topic.description}</p>
+              </div>
+              <span class="region-count">
+                {String(topicPosts.length).padStart(2, "0")} {topicPosts.length === 1 ? text.guide : text.guides}
+              </span>
+            </div>
+            {topicPosts.length > 0 ? (
+              <div class="guide-grid">
+                {topicPosts.map((post) => <GuideCard post={post} locale={locale} />)}
+              </div>
+            ) : (
+              <p class="empty-region">{text.emptyRegion}</p>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  </main>
+</BaseLayout>

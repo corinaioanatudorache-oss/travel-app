@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getMessages } from "../lib/i18n";
+import type { Locale } from "../lib/database.types";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const text = getMessages(locale);
+---
+
+<BaseLayout
+  title={text.aboutTitle}
+  description={text.aboutDescription}
+  locale={locale}
+  alternateHref={locale === "en" ? "/ro/about/" : "/about/"}
+>
+  <main id="main-content" class="simple-page">
+    <section class="page-hero">
+      <p class="eyebrow">{text.aboutPagePlaceholder}</p>
+      <h1>{text.aboutHeadingFirst}<br />{text.aboutHeadingSecond} <em>{text.aboutHeadingAccent}</em></h1>
+      <p class="page-lede">{text.aboutIntro} <strong>{text.authorPlaceholder}</strong> {text.aboutIntroEnd}</p>
+    </section>
+    <section class="about-content prose">
+      <p class="starter-note">{text.aboutPlaceholder}</p>
+      <h2>{text.whyTitle}</h2>
+      <p>{text.whyText}</p>
+      <h2>{text.whatTitle}</h2>
+      <p>{text.whatText}</p>
+      <h2>{text.contactTitle}</h2>
+      <p>{text.contactText}</p>
+    </section>
+  </main>
+</BaseLayout>

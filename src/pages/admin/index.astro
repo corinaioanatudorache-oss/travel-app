@@ -1,0 +1,130 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/admin.css";
+import { getMessages } from "../../lib/i18n";
+import { continents, getTravelTopics } from "../../lib/travel-taxonomy";
+
+const englishText = getMessages("en");
+const romanianText = getMessages("ro");
+---
+
+<BaseLayout
+  title="Admin — Explore the unknown"
+  description="Private publishing dashboard for Explore the unknown."
+  locale="en"
+  noindex
+  showLanguageSwitcher={false}
+>
+  <main id="main-content" class="admin-page">
+    <header class="admin-heading">
+      <a class="back-link" href="/">← Back to Explore the unknown</a>
+      <p class="eyebrow">Private publishing desk</p>
+      <h1>Write something <em>worth wandering for.</em></h1>
+      <p>Manage your English and Romanian stories, cover photos, and publication status.</p>
+    </header>
+
+    <p id="admin-status" class="admin-status" role="status" aria-live="polite"></p>
+
+    <section id="login-panel" class="admin-panel">
+      <h2>Sign in</h2>
+      <p>Administrator accounts are created in Supabase. There is no public sign-up.</p>
+      <form id="login-form" class="admin-login-form">
+        <label>Email address <input name="email" type="email" autocomplete="username" required /></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="button button-dark" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="dashboard-panel" class="admin-panel" hidden>
+      <div class="admin-toolbar">
+        <div>
+          <h2>Your stories</h2>
+          <p>One English version and one Romanian version can share the same translation key.</p>
+        </div>
+        <div class="admin-toolbar-actions">
+          <span id="admin-email"></span>
+          <button id="new-post" class="button button-outline" type="button">New story</button>
+          <button id="logout" class="button button-outline" type="button">Sign out</button>
+        </div>
+      </div>
+      <div id="post-list" class="admin-post-list"></div>
+      <form id="post-editor" class="post-editor" hidden>
+        <input id="translation-key" type="hidden" />
+        <div class="editor-heading">
+          <div>
+            <p class="eyebrow">Post editor</p>
+            <h2 id="editor-title">New story</h2>
+          </div>
+          <button id="cancel-edit" class="button button-outline" type="button">Cancel</button>
+        </div>
+
+        <div class="cover-editor">
+          <div>
+            <label for="cover-image-url">Cover image URL</label>
+            <input id="cover-image-url" type="url" placeholder="Upload a photo or paste an HTTPS image URL" />
+            <label class="upload-control">
+              <span>Upload JPEG, PNG, or WebP (up to 4 MB)</span>
+              <input id="cover-image-file" type="file" accept="image/jpeg,image/png,image/webp" />
+            </label>
+          </div>
+          <img id="cover-preview" alt="" hidden />
+        </div>
+
+        <div class="translation-grid">
+          <fieldset data-locale-fields="en">
+            <legend>English</legend>
+            <label>URL slug <input data-field="slug" autocomplete="off" placeholder="a-slower-weekend-in-kyoto" /></label>
+            <label>Title <input data-field="title" maxlength="160" /></label>
+            <label>Short description <textarea data-field="description" rows="3" maxlength="320"></textarea></label>
+            <label>Destination <input data-field="destination" maxlength="100" /></label>
+            <label>Region
+              <select data-field="region">
+                {continents.map(({ region, label }) => <option value={region}>{label.en}</option>)}
+                <option value="The Americas">{englishText.legacyAmericas}</option>
+              </select>
+            </label>
+            <label>Category <input data-field="category" list="english-categories" maxlength="80" placeholder="Nature & hikes" /></label>
+            <datalist id="english-categories">
+              {getTravelTopics("en").map((topic) => <option value={topic.category} />)}
+            </datalist>
+            <label>Cover image description (alt text) <input data-field="cover_image_alt" maxlength="300" /></label>
+            <label>Story (Markdown) <textarea data-field="body_markdown" class="markdown-input" rows="16"></textarea></label>
+            <label class="checkbox-label"><input data-field="is_featured" type="checkbox" /> Feature on the homepage</label>
+            <label class="checkbox-label"><input data-field="is_published" type="checkbox" /> Publish this version</label>
+            <label>Publication date (optional) <input data-field="publish_date" type="date" /></label>
+          </fieldset>
+          <fieldset data-locale-fields="ro">
+            <legend>Română</legend>
+            <label>Slug URL <input data-field="slug" autocomplete="off" placeholder="un-weekend-linistit-in-kyoto" /></label>
+            <label>Titlu <input data-field="title" maxlength="160" /></label>
+            <label>Descriere scurtă <textarea data-field="description" rows="3" maxlength="320"></textarea></label>
+            <label>Destinație <input data-field="destination" maxlength="100" /></label>
+            <label>Regiune
+              <select data-field="region">
+                {continents.map(({ region, label }) => <option value={region}>{label.ro}</option>)}
+                <option value="The Americas">{romanianText.legacyAmericas}</option>
+              </select>
+            </label>
+            <label>Categorie <input data-field="category" list="romanian-categories" maxlength="80" placeholder="Drumeții și natură" /></label>
+            <datalist id="romanian-categories">
+              {getTravelTopics("ro").map((topic) => <option value={topic.category} />)}
+            </datalist>
+            <label>Descrierea imaginii de copertă (text alternativ) <input data-field="cover_image_alt" maxlength="300" /></label>
+            <label>Povestea (Markdown) <textarea data-field="body_markdown" class="markdown-input" rows="16"></textarea></label>
+            <label class="checkbox-label"><input data-field="is_featured" type="checkbox" /> Recomandă pe pagina principală</label>
+            <label class="checkbox-label"><input data-field="is_published" type="checkbox" /> Publică această versiune</label>
+            <label>Data publicării (opțional) <input data-field="publish_date" type="date" /></label>
+          </fieldset>
+        </div>
+        <div class="editor-actions">
+          <button class="button button-dark" type="submit">Save story and translations</button>
+          <span class="editor-help">Leave a language blank if you have not translated this story yet.</span>
+        </div>
+      </form>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  import "../../scripts/admin.ts";
+</script>

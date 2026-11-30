@@ -1,0 +1,37 @@
+---
+import type { BlogPost, Locale } from "../lib/database.types";
+import { getMessages } from "../lib/i18n";
+import { postPath } from "../lib/posts";
+
+interface Props {
+  post: BlogPost;
+  locale: Locale;
+}
+
+const { post, locale } = Astro.props;
+const text = getMessages(locale);
+const postUrl = postPath(post);
+---
+
+<article class="guide-card">
+  <a class="guide-image-link" href={postUrl}>
+    {post.cover_image_url ? (
+      <img
+        class="guide-image"
+        src={post.cover_image_url}
+        alt={post.cover_image_alt}
+        loading="lazy"
+        decoding="async"
+      />
+    ) : (
+      <span class="guide-image-placeholder" aria-hidden="true">{text.brandName}</span>
+    )}
+    <span class="image-arrow" aria-hidden="true">↗</span>
+  </a>
+  <div class="guide-card-copy">
+    <p class="eyebrow">{post.destination} <span aria-hidden="true">/</span> {post.category}</p>
+    <h3><a href={postUrl}>{post.title}</a></h3>
+    <p class="guide-description">{post.description}</p>
+    <p class="guide-meta">{text.byline} <span aria-hidden="true">·</span> {text.read}</p>
+  </div>
+</article>

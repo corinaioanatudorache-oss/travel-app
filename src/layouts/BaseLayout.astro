@@ -1,0 +1,83 @@
+---
+import SiteHeader from "../components/SiteHeader.astro";
+import { getMessages, localizePath } from "../lib/i18n";
+import { isSupabaseConfigured } from "../lib/supabase";
+import type { Locale } from "../lib/database.types";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  image?: string;
+  alternateHref?: string;
+  noindex?: boolean;
+  hasLanguageAlternate?: boolean;
+  showLanguageSwitcher?: boolean;
+}
+
+const {
+  title,
+  description,
+  locale,
+  image,
+  alternateHref,
+  noindex = false,
+  hasLanguageAlternate = true,
+  showLanguageSwitcher = true,
+} = Astro.props;
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const alternateLocale = locale === "en" ? "ro" : "en";
+const alternatePath = alternateHref ?? localizePath(Astro.url.pathname, alternateLocale);
+const alternateUrl = Astro.site ? new URL(alternatePath, Astro.site).href : undefined;
+const englishPath = locale === "en" ? Astro.url.pathname : alternatePath;
+const englishUrl = Astro.site ? new URL(englishPath, Astro.site).href : undefined;
+const socialImage = image ?? "/images/social-card.svg";
+const text = getMessages(locale);
+const localPreview = import.meta.env.DEV && !isSupabaseConfigured();
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f6f4ee" />
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:locale" content={locale === "en" ? "en_US" : "ro_RO"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {hasLanguageAlternate && alternateUrl && <link rel="alternate" hreflang={alternateLocale} href={alternateUrl} />}
+    {hasLanguageAlternate && englishUrl && <link rel="alternate" hreflang="en" href={englishUrl} />}
+    {hasLanguageAlternate && englishUrl && <link rel="alternate" hreflang="x-default" href={englishUrl} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <title>{title}</title>
+  </head>
+  <body>
+    {localPreview && <p class="preview-notice" role="status">{text.previewNotice}</p>}
+    <SiteHeader locale={locale} alternateHref={alternateHref} showLanguageSwitcher={showLanguageSwitcher} />
+    <slot />
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="wordmark footer-wordmark" href={localizePath("/", locale)}>
+          <span class="wordmark-mark" aria-hidden="true">R</span>
+          <span>{text.brandName}</span>
+        </a>
+        <p>{text.footerTagline}</p>
+        <div class="footer-links">
+          <a href={localizePath("/destinations/", locale)}>{text.destinations}</a>
+          <a href={localizePath("/about/", locale)}>{text.about}</a>
+          <a href={locale === "en" ? "/rss.xml" : "/ro/rss.xml"}>RSS</a>
+          <a href="/admin/">Admin</a>
+        </div>
+        <small>© {new Date().getFullYear()} {text.brandName}. {text.footerNote}</small>
+      </div>
+    </footer>
+  </body>
+</html>

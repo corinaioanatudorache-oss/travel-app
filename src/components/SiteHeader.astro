@@ -1,0 +1,31 @@
+---
+import { getMessages, localizePath } from "../lib/i18n";
+import type { Locale } from "../lib/database.types";
+
+interface Props {
+  locale: Locale;
+  alternateHref?: string;
+  showLanguageSwitcher?: boolean;
+}
+
+const { locale, alternateHref, showLanguageSwitcher = true } = Astro.props;
+const text = getMessages(locale);
+const currentPath = Astro.url.pathname;
+const alternatePath = alternateHref ?? localizePath(currentPath, locale === "en" ? "ro" : "en");
+---
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href={localizePath("/", locale)} aria-label={`${text.brandName} home`}>
+      <span class="wordmark-mark" aria-hidden="true">E</span>
+      <span>{text.brandName}</span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href={localizePath("/destinations/", locale)} aria-current={currentPath.includes("/destinations") ? "page" : undefined}>{text.destinations}</a>
+      <a href={localizePath("/about/", locale)} aria-current={currentPath.endsWith("/about/") || currentPath === "/about/" ? "page" : undefined}>{text.about}</a>
+      {showLanguageSwitcher && <a class="language-switch" href={alternatePath} lang={locale === "en" ? "ro" : "en"} hreflang={locale === "en" ? "ro" : "en"}>{text.switchLanguage}</a>}
+      <a class="nav-cta" href={`${localizePath("/", locale)}#latest-guides`}>{text.findGuide} <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>

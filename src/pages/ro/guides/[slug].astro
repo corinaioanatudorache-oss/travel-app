@@ -1,0 +1,18 @@
+---
+import GuidePage from "../../../components/GuidePage.astro";
+import { getPublishedPost } from "../../../lib/posts";
+
+const slug = Astro.params.slug;
+const post = slug ? await getPublishedPost("ro", slug) : null;
+if (!post) Astro.response.status = 404;
+---
+
+{post ? (
+  <GuidePage post={post} locale="ro" />
+) : (
+  <main id="main-content" class="not-found-page">
+    <p class="eyebrow">404 / Pagina nu a fost găsită</p>
+    <h1>Această poveste nu este încă aici.</h1>
+    <a class="button button-dark" href="/ro/">Înapoi la Explore the unknown</a>
+  </main>
+)}

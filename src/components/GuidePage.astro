@@ -1,0 +1,71 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getMessages } from "../lib/i18n";
+import { renderSafeMarkdown } from "../lib/markdown";
+import type { BlogPost, Locale } from "../lib/database.types";
+import { getTranslatedPost, postPath } from "../lib/posts";
+
+interface Props {
+  post: BlogPost;
+  locale: Locale;
+}
+
+const { post, locale } = Astro.props;
+const text = getMessages(locale);
+const otherLocale = locale === "en" ? "ro" : "en";
+const translation = await getTranslatedPost(post.translation_key, otherLocale);
+const alternateHref = translation
+  ? postPath({ locale: otherLocale, slug: translation.slug })
+  : otherLocale === "ro" ? "/ro/" : "/";
+const formattedDate = post.published_at
+  ? new Intl.DateTimeFormat(locale === "ro" ? "ro-RO" : "en", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }).format(new Date(post.published_at))
+  : "";
+const safeArticleHtml = await renderSafeMarkdown(post.body_markdown);
+---
+
+<BaseLayout
+  title={`${post.title} — ${text.brandName}`}
+  description={post.description}
+  locale={locale}
+  image={post.cover_image_url || undefined}
+  alternateHref={alternateHref}
+  hasLanguageAlternate={Boolean(translation)}
+>
+  <main id="main-content" class="article-page">
+    <article>
+      <header class="article-header">
+        <a class="back-link" href={locale === "en" ? "/destinations/" : "/ro/destinations/"}>{text.backToDestinations}</a>
+        <p class="eyebrow">{post.destination} <span aria-hidden="true">/</span> {post.category}</p>
+        <h1>{post.title}</h1>
+        <p class="article-deck">{post.description}</p>
+        <div class="article-byline">
+          <span class="byline-avatar" aria-hidden="true">R</span>
+          <span>{text.byline} <span aria-hidden="true">·</span> {formattedDate}</span>
+        </div>
+      </header>
+      {post.cover_image_url && (
+        <figure class="article-cover">
+          <img src={post.cover_image_url} alt={post.cover_image_alt} fetchpriority="high" />
+          {post.cover_image_alt && <figcaption>{post.cover_image_alt}</figcaption>}
+        </figure>
+      )}
+      <div class="article-content-wrap">
+        <aside class="article-aside">
+          <p class="eyebrow">{text.beforeYouGo}</p>
+          <p>{text.sampleArticleNote}</p>
+          <a href={locale === "en" ? "/about/" : "/ro/about/"} class="text-link">{text.aboutJournal} <span aria-hidden="true">↗</span></a>
+        </aside>
+        <div class="prose article-prose" set:html={safeArticleHtml}></div>
+      </div>
+    </article>
+    <section class="article-end">
+      <p class="eyebrow">{text.keepWandering}</p>
+      <h2>{text.anotherPlace}</h2>
+      <a class="button button-dark" href={locale === "en" ? "/destinations/" : "/ro/destinations/"}>{text.browseDestinations} <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+</BaseLayout>

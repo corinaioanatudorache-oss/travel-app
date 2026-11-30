@@ -1,0 +1,18 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import { getPublishedPost } from "../../lib/posts";
+
+const slug = Astro.params.slug;
+const post = slug ? await getPublishedPost("en", slug) : null;
+if (!post) Astro.response.status = 404;
+---
+
+{post ? (
+  <GuidePage post={post} locale="en" />
+) : (
+  <main id="main-content" class="not-found-page">
+    <p class="eyebrow">404 / Not found</p>
+    <h1>This story isn't here yet.</h1>
+    <a class="button button-dark" href="/">Back to Explore the unknown</a>
+  </main>
+)}
